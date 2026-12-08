@@ -11,7 +11,7 @@ A source that fails or has no secret keeps its current posts: this script never
 empties the page. It writes posts.json only when something changed, plus a weekly
 "checked" stamp so GitHub keeps the scheduled workflow enabled.
 """
-import json, os, re, sys, urllib.parse, urllib.request
+import html, json, os, re, sys, urllib.parse, urllib.request
 from datetime import datetime, timezone, timedelta
 
 FEED = os.path.join(os.path.dirname(__file__), '..', 'posts.json')
@@ -31,7 +31,7 @@ def nice_date(dt):
 
 
 def clean(text, limit):
-    text = re.sub(r'\s+', ' ', (text or '')).strip()
+    text = re.sub(r'\s+', ' ', html.unescape(text or '')).strip()
     return text if len(text) <= limit else text[:limit - 1].rsplit(' ', 1)[0] + '…'
 
 
