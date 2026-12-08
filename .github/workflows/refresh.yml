@@ -1,0 +1,41 @@
+name: Refresh Connect page posts
+
+on:
+  schedule:
+    - cron: '17 1 * * *'   # every day at 06:47 IST
+  workflow_dispatch: {}    # "Run workflow" button for an immediate refresh
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-posts
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch latest Facebook and X posts
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+        run: |
+          # X costs a little per call, so fetch it on Mondays and Thursdays (and on manual runs)
+          dow=$(TZ=Asia/Kolkata date +%u)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$dow" = "1" ] || [ "$dow" = "4" ]; then
+            export FETCH_X=1; else export FETCH_X=0; fi
+          python3 scripts/fetch_feed.py
+
+      - name: Commit posts.json if it changed
+        if: always()
+        run: |
+          if git diff --quiet -- posts.json; then echo "No changes"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add posts.json
+          git commit -m "Refresh posts $(TZ=Asia/Kolkata date +%Y-%m-%d)"
+          git push

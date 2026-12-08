@@ -2,9 +2,11 @@
 
 Latest Facebook & X posts shown on [www.murwdf.org/connect](https://www.murwdf.org/connect) (updated automatically).
 
-`posts.json` is read by the Connect page each time someone opens it. A scheduled Claude task refreshes it every Monday morning with the newest posts from [facebook.com/MURWDFoundation](https://www.facebook.com/MURWDFoundation) and [x.com/MURWDFoundation](https://x.com/MURWDFoundation).
+`posts.json` is read by the Connect page each time someone opens it. It is refreshed **automatically every day** by the GitHub Action in `.github/workflows/refresh.yml` (no computer needs to be on):
 
-- `facebook[].id` – the post's `pfbid…` id; `h` – embed height in pixels at 480px wide
-- `x[].id` – the post's status id; `date` and `summary` are shown only if the X embed can't load
+- **Facebook** – newest posts from the page via Facebook's official Graph API (free). Needs the repo secret `FB_PAGE_TOKEN` (a Page access token for MURWDFoundation).
+- **X** – newest original posts via twitterapi.io (about ₹1/month at twice a week). Needs the repo secret `X_API_KEY`.
 
-To feature a post by hand, edit `posts.json` here on GitHub (newest first) — the website updates within about 10 minutes, no upload needed.
+If a source fails or its secret is missing, the page keeps its current posts. Run it immediately from **Actions → Refresh Connect page posts → Run workflow**.
+
+To feature a post by hand, edit `posts.json` here on GitHub — the website updates within about 10 minutes.
