@@ -14,6 +14,10 @@ TOPICS = {
     "pmc-cognizance": r"cognizance|took cognisance",
     "sewerage": r"sewer|windchimes|drainage line|मलनिस्सारण वाहिनी",
     "commissioner-visit": r"आयुक्त|commissioner",
+    "gpp": r"garbage processing|\\bGPP\\b|कचरा प्रक्रिया",
+    "encroachment": r"encroach|demolition|JCB|अतिक्रमण",
+    "ewaste": r"e-waste|ewaste|plastic waste",
+    "kids-event": r"explore, create|creative club",
 }
 
 def get(url):
